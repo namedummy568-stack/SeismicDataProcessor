@@ -1,0 +1,34 @@
+name: Process Seismic Data
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  process-data:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: pip install pandas
+
+    - name: Create dummy raw_seismic_data.csv
+      run: echo "time,amplitude\n1,0.1\n2,0.5\n3,0.2" > raw_seismic_data.csv
+
+    - name: Run seismic processor
+      run: python seismic_processor.py
+
+    - name: Upload processed data artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: processed_seismic_data
+        path: processed_seismic_data.csv
